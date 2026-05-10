@@ -30,3 +30,8 @@
 **Vulnerability:** The `POST /api/pdfs/placeholder` endpoint lacked strict number type validation on `position` and `board_section`. While it checked for `undefined` or `null`, it did not `parseInt` and check `!Number.isNaN`, opening a small potential for database pollution.
 **Learning:** Even minor or internal endpoints creating "placeholder" items need strict input sanitization to ensure data integrity. An attacker or unexpected frontend state could theoretically send string or object inputs to numeric fields.
 **Prevention:** Ensure all Express endpoints that write to SQLite parse numeric inputs using `parseInt` (or `parseFloat`) and explicitly check for `Number.isNaN()` before using them in database queries.
+
+## 2026-05-10 - Predictable Randomness in Frontend Session ID
+**Vulnerability:** The frontend was generating `sessionId` values using `Math.random().toString(36)`. `Math.random()` uses a pseudo-random number generator (PRNG) that is not cryptographically secure, making the resulting session IDs potentially predictable.
+**Learning:** Any identifier used for session tracking, locking, or authentication purposes, even on the frontend, should be generated using cryptographically secure methods to prevent predictability and potential session hijacking or collision attacks.
+**Prevention:** Use `window.crypto.randomUUID()` or `window.crypto.getRandomValues()` instead of `Math.random()` when generating secure random strings or IDs on the frontend.

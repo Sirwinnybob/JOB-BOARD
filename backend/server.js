@@ -1639,11 +1639,17 @@ app.post('/api/push/subscribe', async (req, res) => {
   try {
     const { subscription } = req.body;
 
-    if (!subscription || !subscription.endpoint || !subscription.keys) {
+    if (!subscription || !subscription.endpoint || !subscription.keys || typeof subscription.keys !== 'object') {
       return res.status(400).json({ error: 'Invalid subscription data' });
     }
 
     const { endpoint, keys } = subscription;
+
+    // 🛡️ Security: Validate keys object properties to prevent TypeError crash (DoS)
+    if (typeof keys.p256dh !== 'string' || typeof keys.auth !== 'string') {
+      return res.status(400).json({ error: 'Invalid subscription keys format' });
+    }
+
     const userAgent = req.headers['user-agent'] || 'Unknown';
 
     // 🛡️ Security: SSRF Prevention

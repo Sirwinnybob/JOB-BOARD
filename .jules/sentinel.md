@@ -30,3 +30,7 @@
 **Vulnerability:** The `POST /api/pdfs/placeholder` endpoint lacked strict number type validation on `position` and `board_section`. While it checked for `undefined` or `null`, it did not `parseInt` and check `!Number.isNaN`, opening a small potential for database pollution.
 **Learning:** Even minor or internal endpoints creating "placeholder" items need strict input sanitization to ensure data integrity. An attacker or unexpected frontend state could theoretically send string or object inputs to numeric fields.
 **Prevention:** Ensure all Express endpoints that write to SQLite parse numeric inputs using `parseInt` (or `parseFloat`) and explicitly check for `Number.isNaN()` before using them in database queries.
+## 2026-05-20 - Missing Authentication in OCR Regions GET Endpoint
+**Vulnerability:** The GET endpoint `/api/ocr-regions` was missing the `authMiddleware`, allowing any unauthenticated user to retrieve OCR region configurations. This could leak information about parsing logic and potentially sensitive field names used in processing documents.
+**Learning:** Symmetric authentication is crucial. When creation and modification routes (POST/PUT/DELETE) are authenticated, the retrieval routes (GET) must also be verified to prevent unauthorized Information Disclosure. This aligns with the codebase security pattern.
+**Prevention:** Always verify that all endpoints related to a specific resource (CRUD operations) apply the same authentication requirements, especially if the corresponding modification routes are protected.

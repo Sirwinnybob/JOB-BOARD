@@ -1646,6 +1646,11 @@ app.post('/api/push/subscribe', async (req, res) => {
     const { endpoint, keys } = subscription;
     const userAgent = req.headers['user-agent'] || 'Unknown';
 
+    // 🛡️ Sentinel: Validate input types to prevent object injection
+    if (typeof endpoint !== 'string' || typeof keys?.p256dh !== 'string' || typeof keys?.auth !== 'string') {
+      return res.status(400).json({ error: 'Endpoint and keys must be valid strings' });
+    }
+
     // 🛡️ Security: SSRF Prevention
     try {
       const endpointUrl = new URL(endpoint);

@@ -76,7 +76,20 @@ function HomePage() {
   const [currentSlideshowIndex, setCurrentSlideshowIndex] = useState(0);
   const [pullToRefresh, setPullToRefresh] = useState({ pulling: false, distance: 0, refreshing: false });
   const [editLock, setEditLock] = useState(null); // { lockedBy: sessionId, lockedAt: timestamp }
-  const [sessionId] = useState(() => `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
+  // 🛡️ Security: Use cryptographically secure random values instead of Math.random()
+  const [sessionId] = useState(() => {
+    if (window?.crypto?.randomUUID) {
+      return `session_${Date.now()}_${window.crypto.randomUUID()}`;
+    } else if (window?.crypto?.getRandomValues) {
+      const randomValues = new Uint32Array(4);
+      window.crypto.getRandomValues(randomValues);
+      const randomHex = Array.from(randomValues).map(b => b.toString(16).padStart(8, '0')).join('');
+      return `session_${Date.now()}_${randomHex}`;
+    } else {
+      // Fallback for older browsers or test environments without window.crypto
+      return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    }
+  });
   const lastActivityRef = useRef(Date.now());
   const inactivityTimerRef = useRef(null);
   const [highlightedJobId, setHighlightedJobId] = useState(null);

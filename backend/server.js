@@ -1827,7 +1827,7 @@ app.put('/api/settings', authMiddleware, async (req, res) => {
 });
 
 // OCR Region Routes
-app.get('/api/ocr-regions', async (req, res) => {
+app.get('/api/ocr-regions', authMiddleware, async (req, res) => {
   try {
     db.all('SELECT * FROM ocr_regions ORDER BY field_name ASC', [], (err, rows) => {
       if (err) {

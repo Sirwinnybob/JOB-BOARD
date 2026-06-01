@@ -1827,7 +1827,8 @@ app.put('/api/settings', authMiddleware, async (req, res) => {
 });
 
 // OCR Region Routes
-app.get('/api/ocr-regions', async (req, res) => {
+// 🛡️ Sentinel: Apply authMiddleware to prevent unauthorized information disclosure
+app.get('/api/ocr-regions', authMiddleware, async (req, res) => {
   try {
     db.all('SELECT * FROM ocr_regions ORDER BY field_name ASC', [], (err, rows) => {
       if (err) {

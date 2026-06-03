@@ -30,3 +30,8 @@
 **Vulnerability:** The `POST /api/pdfs/placeholder` endpoint lacked strict number type validation on `position` and `board_section`. While it checked for `undefined` or `null`, it did not `parseInt` and check `!Number.isNaN`, opening a small potential for database pollution.
 **Learning:** Even minor or internal endpoints creating "placeholder" items need strict input sanitization to ensure data integrity. An attacker or unexpected frontend state could theoretically send string or object inputs to numeric fields.
 **Prevention:** Ensure all Express endpoints that write to SQLite parse numeric inputs using `parseInt` (or `parseFloat`) and explicitly check for `Number.isNaN()` before using them in database queries.
+
+## 2026-06-03 - Missing Authentication on Admin Read Endpoint (OCR Regions)
+**Vulnerability:** The GET endpoint `/api/ocr-regions` was missing authentication middleware (`authMiddleware`). While the corresponding PUT endpoint was protected, the GET endpoint was accessible to any unauthenticated user, allowing potential leakage of administrative configuration data (OCR field names, coordinates, descriptions).
+**Learning:** It is common to secure modifying endpoints (POST, PUT, DELETE) but forget to protect the associated read endpoints (GET). If data is considered sensitive or administrative, all CRUD operations must enforce symmetric authentication unless explicitly intended for public consumption.
+**Prevention:** Whenever creating or updating a set of REST endpoints for a specific feature, verify that authentication middleware is applied consistently across all routes (GET, POST, PUT, DELETE) that handle sensitive or internal data.
